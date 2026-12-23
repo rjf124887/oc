@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>OpenCode · Railway</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0b0b10;
+      color: #ececf1;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+    }
+    main {
+      width: 100%;
+      max-width: 360px;
+      background: #14141c;
+      border: 1px solid #262637;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0 0 20px; color: #a3a3b8; font-size: 14px; }
+    label { display: block; font-size: 13px; color: #c6c6d8; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #313148;
+      background: #0c0c13;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #7c6cff; box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.25); }
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #7c6cff;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { opacity: 0.85; }
+    footer { margin-top: 16px; font-size: 12px; color: #6f6f88; }
+    a { color: #9d92ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>OpenCode</h1>
+    <p id="status">Enter the server password to connect to your Railway OpenCode server.</p>
+    <form id="form" hidden>
+      <label for="pw">Server password</label>
+      <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste password">
+      <button type="submit">Connect</button>
+    </form>
+    <footer>
+      The password is saved on this device only. <a href="?reset">Forget saved password</a>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var SERVER = "https://code-acab826b42a019c5.up.railway.app";
+      var KEY = "oc-railway-password";
+      var form = document.getElementById("form");
+      var pw = document.getElementById("pw");
+      var statusEl = document.getElementById("status");
+
+      if (new URLSearchParams(location.search).has("reset")) {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        history.replaceState(null, "", location.pathname);
+      }
+
+      var fromHash = null;
+      var m = location.hash.match(/^#(?:p|password)=(.+)$/);
+      if (m) {
+        try { fromHash = decodeURIComponent(m[1]); } catch (e) { fromHash = m[1]; }
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+
+      var saved = fromHash;
+      if (!saved) {
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+      }
+
+      function connect(password) {
+        try { localStorage.setItem(KEY, password); } catch (e) {}
+        statusEl.textContent = "Connecting to your Railway OpenCode server…";
+        form.hidden = true;
+        location.replace(SERVER + "/?password=" + encodeURIComponent(password));
+      }
+
+      if (saved && saved.trim()) {
+        connect(saved.trim());
+        return;
+      }
+
+      form.hidden = false;
+      pw.focus();
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var value = pw.value.trim();
+        if (!value) return;
+        connect(value);
+      });
+    })();
+  </script>
+</body>
+</html>
